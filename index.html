@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Smart TV Pro</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { --main-bg: #0f1014; --card-bg: #1c1d24; --accent: #00d2ff; --text: #ffffff; }
+        
+        body { background: var(--main-bg); color: var(--text); font-family: 'Segoe UI', sans-serif; margin: 0; padding: 0; }
+
+        /* الهيدر */
+        header { 
+            background: var(--card-bg); padding: 20px; text-align: center; 
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5); position: sticky; top: 0; z-index: 100;
+        }
+        .search-box {
+            margin-top: 15px; width: 90%; max-width: 500px; padding: 10px 20px;
+            border-radius: 25px; border: none; background: #2a2b33; color: white;
+        }
+
+        /* قائمة التصنيفات */
+        .categories { display: flex; overflow-x: auto; padding: 15px; gap: 10px; scrollbar-width: none; }
+        .cat-item { 
+            background: var(--card-bg); padding: 8px 20px; border-radius: 20px; 
+            white-space: nowrap; cursor: pointer; border: 1px solid #333; transition: 0.3s;
+        }
+        .cat-item.active { background: var(--accent); border-color: var(--accent); color: #000; font-weight: bold; }
+
+        /* شبكة القنوات */
+        .channels-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+            gap: 15px; padding: 20px;
+        }
+
+        .channel-card {
+            background: var(--card-bg); border-radius: 12px; overflow: hidden;
+            text-align: center; cursor: pointer; transition: 0.3s; position: relative;
+            border: 2px solid transparent;
+        }
+        .channel-card:hover { transform: translateY(-5px); border-color: var(--accent); }
+        
+        .channel-card img { width: 100%; height: 100px; object-fit: contain; background: #222; padding: 10px; }
+        .channel-card .name { padding: 10px; font-size: 0.9rem; font-weight: bold; }
+
+        /* أيقونة الحالة */
+        .live-dot {
+            position: absolute; top: 10px; right: 10px; width: 8px; height: 8px;
+            background: #ff4757; border-radius: 50%; box-shadow: 0 0 8px #ff4757;
+        }
+
+        @media (min-width: 768px) {
+            .channels-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+            .channel-card img { height: 140px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h2 style="margin:0; color: var(--accent);"><i class="fas fa-tv"></i> MY TV LIVE</h2>
+        <input type="text" class="search-box" placeholder="ابحث عن قناة..." id="searchInput">
+    </header>
+
+    <div class="categories" id="catList">
+        <div class="cat-item active" onclick="filterCat('all')">الكل</div>
+        <div class="cat-item" onclick="filterCat('sports')">رياضة</div>
+        <div class="cat-item" onclick="filterCat('movies')">أفلام</div>
+        <div class="cat-item" onclick="filterCat('news')">أخبار</div>
+    </div>
+
+    <div class="channels-grid" id="channelsGrid">
+        </div>
+
+    <script>
+        // بيانات القنوات (ضع روابطك هنا)
+        const channels = [
+            { 
+                name: "قناة تجريبية 1 (HTTP)", 
+                logo: "https://upload.wikimedia.org/wikipedia/commons/b/bb/Test_Card.png", 
+                url: "http://app.upsdo.me:8080/live/PCCQTZPXVCEG/041212071179/93914.ts", 
+                cat: "sports" 
+            },
+            { 
+                name: "قناة تجريبية 2 (HLS)", 
+                logo: "https://vjs.zencdn.net/v/oceans.png", 
+                url: "https://vjs.zencdn.net/v/oceans.mp4", 
+                cat: "movies" 
+            },
+            // أضف المزيد من القنوات بنفس الصيغة
+        ];
+
+        function displayChannels(data) {
+            const grid = document.getElementById('channelsGrid');
+            grid.innerHTML = '';
+            
+            data.forEach(ch => {
+                const card = document.createElement('div');
+                card.className = 'channel-card';
+                // نقوم بتشغير الرابط بـ Base64 عند الضغط لضمان الخصوصية والتوافق
+                const encodedUrl = btoa(ch.url);
+                
+                card.onclick = () => {
+                    window.location.href = `player.html?name=${encodeURIComponent(ch.name)}&url=${encodedUrl}`;
+                };
+
+                card.innerHTML = `
+                    <div class="live-dot"></div>
+                    <img src="${ch.logo}" alt="${ch.name}" onerror="this.src='https://via.placeholder.com/150x100?text=TV'">
+                    <div class="name">${ch.name}</div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // نظام البحث
+        document.getElementById('searchInput').oninput = function(e) {
+            const val = e.target.value.toLowerCase();
+            const filtered = channels.filter(ch => ch.name.toLowerCase().includes(val));
+            displayChannels(filtered);
+        };
+
+        // نظام التصنيفات
+        function filterCat(cat) {
+            document.querySelectorAll('.cat-item').forEach(el => el.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            if(cat === 'all') {
+                displayChannels(channels);
+            } else {
+                const filtered = channels.filter(ch => ch.cat === cat);
+                displayChannels(filtered);
+            }
+        }
+
+        // التشغيل المبدئي
+        displayChannels(channels);
+    </script>
+</body>
+</html>
